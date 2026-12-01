@@ -1,25 +1,11 @@
 name: CI
 
-# Catch lockfile drift and GFW sync regressions at push time,
-# not at the next scheduled sync run.
+# Catch lockfile drift, undeclared dependencies and GFW sync regressions
+# at push time, not at the next scheduled sync run.
 on:
   push:
     branches: [main]
-    paths:
-      - 'package.json'
-      - 'package-lock.json'
-      - '.nvmrc'
-      - 'lib/gfw*'
-      - 'scripts/*gfw*'
-      - '.github/workflows/**'
   pull_request:
-    paths:
-      - 'package.json'
-      - 'package-lock.json'
-      - '.nvmrc'
-      - 'lib/gfw*'
-      - 'scripts/*gfw*'
-      - '.github/workflows/**'
   workflow_dispatch:
 
 jobs:
@@ -33,4 +19,6 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Check imported packages are declared
+        run: node scripts/check_declared_imports.mjs
       - run: npm run test:gfw
