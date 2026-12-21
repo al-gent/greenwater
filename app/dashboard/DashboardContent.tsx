@@ -4,6 +4,7 @@ import { getServerUser } from '@/lib/supabase-server'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 import { getOperatedVesselIds } from '@/lib/operators'
 import type { Vessel } from '@/lib/vessel-utils'
+import { PUBLIC_VESSEL_COLUMNS } from '@/lib/vessel-public'
 import DashboardTabs, { type DashboardMessage } from '@/components/DashboardTabs'
 import FleetPanel from './fleet/FleetPanel'
 import { listMyProjectsWithBids, listMyBids } from '@/lib/projects'
@@ -42,7 +43,7 @@ export default async function DashboardContent({ section, tab, scale, at, childr
   const showSuggestions = !currentPage && (section === 'listings' || (!section && !tab && !profile?.is_admin))
   const [vesselRows, received, sent, viewStats, positions, myProjects, myBids, badge] = await Promise.all([
     vesselIds.length && (listings || messages)
-      ? supabaseAdmin.from('vessels').select(listings ? '*' : 'id,name').in('id', vesselIds).order('name')
+      ? supabaseAdmin.from('vessels').select(listings ? PUBLIC_VESSEL_COLUMNS : 'id,name').in('id', vesselIds).order('name')
       : { data: [] },
     receivedMessages(user.id, vesselIds, messages),
     messages ? sentMessages(user.id) : { sentRoots: [], sentReplies: [] },

@@ -10,8 +10,8 @@ export async function GET(
     return NextResponse.json({ error: 'Invalid ID' }, { status: 400 })
   }
 
-  const vessel = getVesselById(id)
-  if (!vessel) {
+  const vessel = await getVesselById(id)
+  if (!vessel || vessel.status === 'deleted') {
     return NextResponse.json({ error: 'Not found' }, { status: 404 })
   }
 

@@ -25,10 +25,9 @@ export default function AdminEditVesselPage() {
 
       if (profile?.is_admin !== true) { router.push('/'); return }
 
-      const { data } = await supabase
-        .from('vessels').select('*').eq('id', vesselId).single()
-
-      setVessel(data as Vessel)
+      const data = await fetch(`/api/vessels/${vesselId}/edit`, { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : null).catch(() => null)
+      setVessel(data)
       setLoading(false)
     })
   }, [router, vesselId])

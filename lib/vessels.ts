@@ -5,11 +5,15 @@
 import { cache } from 'react'
 import { unstable_cache } from 'next/cache'
 import { supabase } from './supabase'
+import { supabaseAdmin } from './supabase-admin'
+import { publicVesselExtras, PUBLIC_VESSEL_COLUMNS } from './vessel-public'
 import type { OrganizationRole, Vessel, VesselOrganization } from './vessel-utils'
 import { isCurrentLink, stripHtml } from './vessel-utils'
 
 // Re-export everything from vessel-utils for convenience in server components
 export * from './vessel-utils'
+
+const ORGANIZATIONS = 'vessel_organizations(role, starts_on, ends_on, organization:organizations(id, name, short_name, display_name))'
 
 // Only the columns needed for listing, filtering, and the map.
 // Excludes files[], doc_urls, contact info, and all rarely-used spec columns
@@ -27,7 +31,7 @@ const LISTING_COLUMNS = [
   'ctd_cap', 'aquis_multibeam',
   'underwater_vehicles_rov', 'underwater_vehicles_auv',
   'diving_cap', 'dpos', 'core_capable',
-  'vessel_organizations(role, starts_on, ends_on, organization:organizations(id, name, short_name, display_name))',
+  ORGANIZATIONS,
 ].join(', ')
 
 type OrganizationLinkRow = { role: OrganizationRole; starts_on: string | null; ends_on: string | null; organization: { id: string; name: string; short_name: string | null; display_name: string | null } | null }
@@ -69,10 +73,17 @@ export const getAllVessels = unstable_cache(
 // React cache() dedupes within a single request render — generateMetadata and
 // the page both call this, but only one DB query runs per request.
 export const getVesselById = cache(async (id: number): Promise<Vessel | null> => {
-  const { data } = await supabase.from('vessels')
-    .select('*, vessel_organizations(role, starts_on, ends_on, organization:organizations(id, name, short_name, display_name))')
-    .eq('id', id).single()
-  return data ? withOrganizations(data) as unknown as Vessel : null
+  // Keep RLS on the public lookup. Only the server can read raw photo metadata
+  // and legacy free text, which can contain addresses. Never spread that row.
+  const [profile, extras] = await Promise.all([
+    supabase.from('vessels').select(PUBLIC_VESSEL_COLUMNS + ', ' + ORGANIZATIONS).eq('id', id).maybeSingle(),
+    supabaseAdmin.from('vessels').select('photo_details, notes, nav_satcomm').eq('id', id).maybeSingle(),
+  ])
+  if (profile.error) throw profile.error
+  if (!profile.data) return null
+  if (extras.error) throw extras.error
+  const row = profile.data as unknown as Vessel & { vessel_organizations: OrganizationLinkRow[] }
+  return { ...withOrganizations(row), ...publicVesselExtras(extras.data) }
 })
 
 /** Get unique, clean country list for filter dropdown */

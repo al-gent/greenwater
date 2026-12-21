@@ -43,10 +43,9 @@ function EditVesselPageInner() {
       }
 
       setVesselId(target)
-      const { data } = await supabase
-        .from('vessels').select('*').eq('id', target).single()
-
-      setVessel(data as Vessel)
+      const data = await fetch(`/api/vessels/${target}/edit`, { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : null).catch(() => null)
+      setVessel(data)
       setLoading(false)
     })
   }, [router, requestedId])
