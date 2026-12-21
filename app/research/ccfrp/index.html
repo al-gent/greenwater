@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>California Reef Atlas | Greenwater Foundation</title>
+    <meta name="robots" content="noindex" />
+    <meta
+      name="description"
+      content="Explore 19 years of California reef fish surveys with an interactive map, a photo guide and comparisons of protected and fished sites."
+    />
+    <meta property="og:title" content="California Reef Atlas" />
+    <meta
+      property="og:description"
+      content="An independent Greenwater Foundation preview using public CCFRP surveys from 2007–2025."
+    />
+    <meta
+      property="og:image"
+      content="https://vesselconnect.org/reef-atlas/photos/vermilion-rockfish.webp"
+    />
+    <link rel="icon" href="/logo.svg" />
+    <link rel="stylesheet" href="/reef-atlas/atlas.css" />
+    <link rel="preload" as="fetch" href="/reef-atlas/surveys.json" crossorigin />
+    <script type="module" src="/reef-atlas/atlas.js"></script>
+  </head>
+  <body>
+    <div class="intro">
+      <a href="https://vesselconnect.org" target="_blank" rel="noopener">VesselConnect</a>
+      <span>by Greenwater Foundation</span> <span class="badge">Independent preview</span>
+    </div>
+    <header>
+      <div class="inline">
+        <svg id="mark" width="39" height="33" viewBox="0 0 40 32" aria-hidden="true">
+          <path d="M6 15a14 14 0 1 1 28 0q-6-4-14 0T6 15" fill="#f47b4b" />
+          <path
+            d="M2 19q6-3 12 0t12 0t12 0M2 24q6-3 12 0t12 0t12 0M9 28q9 5 18 0"
+            fill="none"
+            stroke="var(--sea)"
+            stroke-width="2.6"
+            stroke-linecap="round"
+          />
+        </svg>
+        <h1>California <em>Reef</em> Atlas</h1>
+      </div>
+      <button id="view" disabled>
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor">
+          <path d="M8 4Q4 1 1 3v10q3-2 7 1 4-3 7-1V3q-3-2-7 1v10" /></svg
+        ><span id="toggle">Fish guide</span>
+      </button>
+    </header>
+    <p class="summary">
+      Compare what volunteer anglers caught inside protected areas and at nearby sites open to fishing.
+      Based on
+      <a href="https://www.ccfrp.org/data-portal" target="_blank" rel="noopener">CCFRP surveys</a> from
+      2007–2025.
+    </p>
+    <noscript>Please enable JavaScript to use the interactive map and fish guide.</noscript>
+    <p id="status" role="status">Loading survey results…</p>
+    <main id="explore" hidden>
+      <div id="map" role="group" aria-label="Choose a survey area on the California coast">
+        <span class="ocean">Pacific Ocean</span><span class="land">CALIFORNIA</span>
+        <div class="north">
+          N<svg width="17" height="25" viewBox="0 0 16 26">
+            <path d="M8 1L1 24L8 19L15 24Z" stroke="white" fill="none" />
+            <path d="M8 1V19L1 24Z" fill="white" />
+          </svg>
+        </div>
+        <button id="state">All areas</button>
+      </div>
+      <section>
+        <div class="between">
+          <div class="cap" id="region"></div>
+          <div class="inline jump">
+            <button class="round" id="prev" aria-label="Previous survey area">‹</button
+            ><button class="round" id="next" aria-label="Next survey area">›</button>
+          </div>
+        </div>
+        <div class="location">
+          <h2 id="name"></h2>
+          <svg width="17" height="12">
+            <path d="M2 2l6 6 6-6" stroke="currentColor" stroke-width="1.7" fill="none" /></svg
+          ><select id="area" aria-label="Survey area"></select>
+        </div>
+        <div id="photo">
+          <img id="fish" alt="" fetchpriority="high" /><a
+            id="credit"
+            title="Open original photograph"
+            target="_blank"
+            rel="noopener"
+            aria-label="Photo source"
+            ><svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+            >
+              <path d="M3 7h4l2-3h6l2 3h4v13H3Z" />
+              <circle cx="12" cy="13" r="4" /></svg
+          ></a>
+          <div class="under">
+            <div><b id="common"></b><em id="tax"></em></div>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white">
+              <circle cx="12" cy="12" r="11" />
+              <path d="M7 10l5 5 5-5" stroke-width="2" /></svg
+            ><select id="species" aria-label="Species"></select>
+          </div>
+        </div>
+        <div id="warning"></div>
+        <div class="metrics">
+          <button>Catch rate</button><button>Biomass</button><button>Fish length</button>
+        </div>
+        <div class="bar"><span id="unit"></span><span aria-live="polite" id="year"></span></div>
+        <div class="values" aria-live="polite">
+          <div class="inside"><span>Protected</span><b id="m"></b><small id="ms"></small></div>
+          <div class="outside"><span>Open to fishing</span><b id="r"></b><small id="rs"></small></div>
+        </div>
+        <svg
+          id="plot"
+          role="img"
+          aria-label="Annual survey averages inside and outside the protected area"
+        ></svg>
+        <div class="year">
+          <span id="start"></span><input type="range" id="when" aria-label="Survey year" /><span
+            id="end"
+          ></span>
+        </div>
+        <div class="control">
+          <label><input type="checkbox" id="se" />Show standard errors</label
+          ><a id="csv" download="reef-survey.csv">Download CSV ↓</a>
+        </div>
+        <div id="note"></div>
+      </section>
+    </main>
+    <section id="guide" hidden>
+      <h2>Fish of the California coast</h2>
+      <p>
+        Select a species to explore its survey results. If it’s unavailable at your current site, the
+        atlas opens the statewide view.
+      </p>
+      <div id="gallery"></div>
+    </section>
+    <footer><button id="share">Copy link to this view</button><span id="byline"></span></footer>
+    <details>
+      <summary>Sources and methods</summary>
+      <p>
+        The area menu includes places surveyed at both sites in at least five years. The species menu
+        includes fish with at least five catches and five length measurements at each site in at least
+        five of the same years. These filters keep the menus short. They do not establish statistical
+        significance.
+      </p>
+      <p>
+        Each chart still shows the full time series, including years with fewer fish or zero catches.
+        “All species” includes every species in the source totals. “All areas” uses all 17 areas,
+        including the five omitted from the menu.
+      </p>
+      <p>
+        The lines show annual means. One angler fishing for one hour is one angler-hour. Catch rates
+        indicate relative abundance. Site differences alone cannot establish the effect of protection.
+        Survey coverage changed over time, especially in 2017.
+      </p>
+      <p>
+        Each sampled grid cell per trip has equal weight. Catch and biomass rates include zero catches.
+        All-species totals sum available rates within each cell first. Length averages include only cells
+        with measured fish of the selected species. Bars show one standard error across cells when
+        available. A dash indicates unavailable data.
+      </p>
+      <p>
+        Calculated from Johnston et al., California Collaborative Fisheries Research Program, California
+        Ocean Protection Council, 2026 (<a
+          href="https://creativecommons.org/licenses/by/4.0/"
+          target="_blank"
+          rel="noopener"
+          >CC BY 4.0</a
+        >). Some results differ from the
+        <a href="https://www.ccfrp.org/data-portal" target="_blank" rel="noopener">live dashboard</a>,
+        including Anacapa Island in 2024 and combined areas. These exploratory calculations have not been
+        reviewed by CCFRP.
+      </p>
+      <p>
+        <a
+          target="_blank"
+          href="https://opc.dataone.org/view/urn%3Auuid%3A0f6bc702-060d-4b02-b7ce-3a81b8647138"
+          >Download the original CCFRP data</a
+        >. This independent Greenwater Foundation atlas uses reference photographs from NOAA, SIMoN,
+        Wikimedia Commons and iNaturalist. Photos illustrate the species and may come from other
+        locations or aquariums. The fish guide lists credits and links to the original sources and
+        licenses. Images have been resized, converted to WebP and cropped for display under their source
+        licenses.
+      </p>
+      <p>
+        Illustrative relief from
+        <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank">Terrain Tiles on AWS</a>
+        by Mapzen, including USGS and other
+        <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank"
+          >elevation data sources</a
+        >. Markers show approximate survey regions. Map scale varies. Unsuitable for navigation.
+      </p>
+    </details>
+  </body>
+</html>
