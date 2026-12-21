@@ -98,7 +98,7 @@ export default function InquiryThread({ roots, replies, profiles }: InquiryThrea
           key={root.id}
           root={root}
           replies={replyMap[root.id] ?? []}
-          profile={profileMap[root.author_id]}
+          profile={root.author_id ? profileMap[root.author_id] : undefined}
         />
       ))}
     </div>

@@ -89,10 +89,13 @@ export default async function DashboardContent({ section, tab, scale, at, childr
   )
 }
 
+// Never serialize delivery addresses or inbound identifiers into client props.
+const conversationFields = 'id,thread_id,vessel_id,author_id,author_role,body,status,created_at,start_date,end_date,scientist_read_at'
+
 async function receivedMessages(userId: string, vesselIds: number[], detail: boolean) {
   if (!vesselIds.length) return { roots: [], replies: [], scientistProfiles: [] }
   const { data } = await supabaseAdmin.from('messages')
-    .select(detail ? '*' : 'id,thread_id,author_id,vessel_id,status')
+    .select(detail ? conversationFields : 'id,thread_id,author_id,vessel_id,status')
     .in('vessel_id', vesselIds).order('created_at', { ascending: true }).limit(400)
   const rows = (data ?? []) as unknown as DashboardMessage[]
   const roots = rows.filter(m => m.id === m.thread_id && m.author_id !== userId).reverse()
@@ -112,7 +115,7 @@ async function sentMessages(userId: string) {
   // Inquirer side: threads the user started, on any vessel.
   const { data: sentAll } = await supabaseAdmin
     .from('messages')
-    .select('*')
+    .select(conversationFields)
     .eq('author_id', userId)
     .order('created_at', { ascending: true })
     .limit(200)
@@ -124,7 +127,7 @@ async function sentMessages(userId: string) {
     sentThreadIds.length
     ? supabaseAdmin
         .from('messages')
-        .select('*')
+        .select(conversationFields)
         .in('thread_id', sentThreadIds)
         .order('created_at', { ascending: true })
     : { data: [] },

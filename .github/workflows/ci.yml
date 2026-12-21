@@ -21,4 +21,5 @@ jobs:
       - run: npm ci
       - name: Check imported packages are declared
         run: node scripts/check_declared_imports.mjs
+      - run: node --test scripts/message_email.test.mjs
       - run: npm run test:gfw

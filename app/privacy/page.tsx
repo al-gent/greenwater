@@ -3,7 +3,7 @@ export default function PrivacyPolicyPage() {
     <div className="pt-16 bg-white min-h-screen">
       <div className="page-gutter max-w-3xl py-16">
         <h1 className="text-3xl font-bold text-navy mb-2">Privacy Policy</h1>
-        <p className="text-sm text-gray-400 mb-10">Last updated: March 2026</p>
+        <p className="text-sm text-gray-400 mb-10">Last updated: December 2026</p>
 
         <div className="prose prose-gray max-w-none space-y-8 text-gray-700 leading-relaxed">
 
@@ -24,8 +24,10 @@ export default function PrivacyPolicyPage() {
                 <strong>Account information</strong> — when you create an account, we store your name and email address. You can add an affiliation, title, or website to your profile.
               </li>
               <li>
-                <strong>Vessel inquiries</strong> — when you send a connection request to a vessel operator,
-                we store your message so it can be delivered and reviewed.
+                <strong>Vessel inquiries</strong> — we store messages sent through VesselConnect and replies
+                sent by email in the same conversation. Researchers, vessel operators and our team can
+                review the conversation. Replies from a listed vessel contact can appear without an account.
+                Please leave private contact details out of your message and signature.
               </li>
               <li>
                 <strong>Vessel submissions and claims</strong> — if you submit or claim a vessel listing, we
@@ -74,7 +76,7 @@ export default function PrivacyPolicyPage() {
             <ul className="list-disc pl-5 space-y-2 mt-2">
               <li><strong>Supabase</strong> — database, file storage, and authentication.</li>
               <li><strong>Vercel</strong> — hosting and anonymised analytics.</li>
-              <li><strong>Brevo</strong> — transactional email delivery.</li>
+              <li><strong>Brevo</strong> — transactional email delivery and processing of email replies.</li>
               <li><strong>Google Ads</strong> — measurement of our Google Ad Grants search advertising.</li>
             </ul>
             <p className="mt-2">

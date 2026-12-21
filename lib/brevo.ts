@@ -194,29 +194,46 @@ export function scientistRejectedEmail(firstName: string, notes?: string) {
   `)
 }
 
-export function newInquiryOperatorEmail(
-  firstName: string,
-  lastName: string,
-  institution: string,
-  title: string,
-  vesselName: string,
-  body: string,
-  dashboardUrl: string,
-) {
+function escapeHtml(value: string) {
+  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;').replaceAll("'", '&#39;')
+}
+
+export function conversationEmail(input: {
+  vessel: string
+  from: string
+  to: string
+  affiliation: string
+  body: string
+  dates: string
+  first: boolean
+  guest: boolean
+  replyEnabled: boolean
+  site: string
+  vesselId: number
+}) {
+  const vessel = escapeHtml(input.vessel)
+  const from = escapeHtml(input.from)
+  const site = escapeHtml(input.site)
+  const link = input.guest
+    ? `<a href="${site}/vessels/${input.vesselId}">View your vessel listing</a> or
+       <a href="${site}/get-started?next=%2Fdashboard%2Flistings%2Fclaim%3Fvessel%3D${input.vesselId}">create a free account</a>
+       to manage your vessels and conversations.`
+    : `<a href="${site}/dashboard?tab=messages">View conversation in VesselConnect</a>`
   return base(`
-    <h2 style="color: #1B3A6B; margin-top: 0;">New inquiry for ${vesselName}</h2>
-    <p>
-      <strong>${firstName} ${lastName}</strong> (${title}, ${institution}) has sent a message
-      about <strong>${vesselName}</strong>.
-    </p>
+    <h2 style="color: #1B3A6B; margin-top: 0;">${input.first ? 'New inquiry' : 'New message'} about ${vessel}</h2>
+    <p>${input.to ? 'Hi ' + escapeHtml(input.to) + ',' : 'Hello,'}</p>
+    <p><strong>${from}</strong>${input.affiliation ? ' (' + escapeHtml(input.affiliation) + ')' : ''}
+      sent you a message about <strong>${vessel}</strong> through VesselConnect.</p>
+    ${input.dates ? '<p>Requested dates: ' + escapeHtml(input.dates) + '</p>' : ''}
     <div style="background: #f5f5f5; padding: 16px; border-radius: 8px; margin: 16px 0;">
-      <p style="margin: 0; white-space: pre-wrap;">${body}</p>
+      <p style="margin: 0; white-space: pre-wrap;">${escapeHtml(input.body)}</p>
     </div>
-    <p>
-      <a href="${dashboardUrl}" style="background: #2A7B6F; color: white; padding: 12px 24px; border-radius: 24px; text-decoration: none; font-weight: 600; display: inline-block; margin-top: 8px;">
-        View &amp; Reply in Dashboard
-      </a>
-    </p>
+    ${input.replyEnabled
+      ? `<p><strong>Reply to this email to respond to ${from}.</strong>${input.guest ? ' No account needed.' : ''}</p>
+         <p style="font-size: 14px;">Your reply will appear in the VesselConnect conversation. Please send text only and leave out any private contact details.</p>`
+      : input.guest ? '<p>Claim your vessel to respond in VesselConnect.</p>' : '<p>Reply in your VesselConnect inbox.</p>'}
+    <p>${link}</p>
   `)
 }
 
@@ -293,9 +310,9 @@ const adminRows = (pairs: Array<[string, string]>) => `
       .map(
         ([label, value]) => `
     <tr>
-      <td style="padding: 4px 18px 4px 0; color: #667085; font-size: 14px; white-space: nowrap; vertical-align: top;">${label}</td>
+      <td style="padding: 4px 18px 4px 0; color: #667085; font-size: 14px; white-space: nowrap; vertical-align: top;">${escapeHtml(label)}</td>
       <td style="padding: 4px 0; font-size: 16px;">${
-        isUrl(value) ? `<a href="${value}" style="color: #2A7B6F;">${value}</a>` : value
+        isUrl(value) ? `<a href="${escapeHtml(value)}" style="color: #2A7B6F;">${escapeHtml(value)}</a>` : escapeHtml(value)
       }</td>
     </tr>`,
       )
@@ -305,7 +322,7 @@ const adminRows = (pairs: Array<[string, string]>) => `
 
 const adminQuote = (text: string) => `
   <div style="border-left: 3px solid #e5e7eb; padding: 2px 0 2px 14px; margin: 14px 0; color: #374151;">
-    <p style="margin: 0; white-space: pre-wrap; font-size: 16px;">${text}</p>
+    <p style="margin: 0; white-space: pre-wrap; font-size: 16px;">${escapeHtml(text)}</p>
   </div>
 `
 
@@ -373,43 +390,6 @@ export function newSubmissionAdminEmail(
   `)
 }
 
-export function unclaimedVesselInquiryEmail(
-  vesselName: string,
-  contactName: string,
-  scientistName: string,
-  affiliation: string,
-  body: string,
-  dates: string,
-  vesselUrl: string,
-) {
-  return base(`
-    <h2 style="color: #1B3A6B; margin-top: 0;">A researcher is interested in chartering ${vesselName}</h2>
-    <p>${contactName ? `Hi ${contactName},` : 'Hello,'}</p>
-    <p>
-      <strong>${scientistName}</strong>${affiliation ? ` (${affiliation})` : ''} sent an inquiry about
-      <strong>${vesselName}</strong> through VesselConnect, the Greenwater Foundation's marketplace
-      connecting marine scientists with research vessels.${dates ? ` Requested dates: <strong>${dates}</strong>.` : ''}
-    </p>
-    <div style="background: #f5f5f5; padding: 16px; border-radius: 8px; margin: 16px 0;">
-      <p style="margin: 0; white-space: pre-wrap;">${body}</p>
-    </div>
-    <p>
-      Your vessel is listed on VesselConnect, but no one has claimed its operator account yet.
-      Create a free account to respond to this inquiry, receive future ones, and keep your
-      vessel's information up to date.
-    </p>
-    <p>
-      <a href="${vesselUrl}" style="background: #2A7B6F; color: white; padding: 12px 24px; border-radius: 24px; text-decoration: none; font-weight: 600; display: inline-block; margin-top: 8px;">
-        View Your Listing &amp; Claim Your Vessel
-      </a>
-    </p>
-    <p style="color: #666; font-size: 14px; margin-top: 24px;">
-      Not the right contact for ${vesselName}? We'd be grateful if you could forward this to
-      whoever handles charters — or reply to this email and we'll update our records.
-    </p>
-  `)
-}
-
 export function newMessageAdminEmail(
   vesselName: string,
   fromName: string,
@@ -439,8 +419,7 @@ export function unroutedInquiryAdminEmail(
 ) {
   return adminBase('Needs hand-routing', '#dc2626', `
     <p style="font-size: 16px; margin: 0 0 14px;">
-      This vessel is unclaimed and has no contact email on file — <strong>nobody was
-      notified</strong>. It needs a human to connect the dots.
+      We could not deliver this message to the vessel contact. Please check the contact details and follow up.
     </p>
     ${adminRows([
       ['Vessel', vesselName],
@@ -451,45 +430,5 @@ export function unroutedInquiryAdminEmail(
     <p style="font-size: 14px; color: #667085; margin: 14px 0 6px;">Everything we know about this vessel's operator:</p>
     ${adminRows(vesselDetails)}` : ''}
     ${adminButton(adminUrl, 'Open admin dashboard')}
-  `)
-}
-
-export function scientistReplyOperatorEmail(
-  vesselName: string,
-  scientistName: string,
-  replyBody: string,
-  dashboardUrl: string,
-) {
-  return base(`
-    <h2 style="color: #1B3A6B; margin-top: 0;">${scientistName} replied about ${vesselName}</h2>
-    <p>There's a new message in an inquiry thread for <strong>${vesselName}</strong>.</p>
-    <div style="background: #f5f5f5; padding: 16px; border-radius: 8px; margin: 16px 0;">
-      <p style="margin: 0; white-space: pre-wrap;">${replyBody}</p>
-    </div>
-    <p>
-      <a href="${dashboardUrl}" style="background: #2A7B6F; color: white; padding: 12px 24px; border-radius: 24px; text-decoration: none; font-weight: 600; display: inline-block; margin-top: 8px;">
-        View &amp; Reply in Dashboard
-      </a>
-    </p>
-  `)
-}
-
-export function operatorReplyEmail(
-  vesselName: string,
-  operatorName: string,
-  replyBody: string,
-  inboxUrl: string,
-) {
-  return base(`
-    <h2 style="color: #1B3A6B; margin-top: 0;">${operatorName} replied about ${vesselName}</h2>
-    <p>You have a new reply regarding your inquiry about <strong>${vesselName}</strong>.</p>
-    <div style="background: #f5f5f5; padding: 16px; border-radius: 8px; margin: 16px 0;">
-      <p style="margin: 0; white-space: pre-wrap;">${replyBody}</p>
-    </div>
-    <p>
-      <a href="${inboxUrl}" style="background: #2A7B6F; color: white; padding: 12px 24px; border-radius: 24px; text-decoration: none; font-weight: 600; display: inline-block; margin-top: 8px;">
-        View Conversation in Inbox
-      </a>
-    </p>
   `)
 }

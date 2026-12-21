@@ -6,7 +6,7 @@ export interface ChatMessage {
   id: string
   thread_id: string
   vessel_id: number
-  author_id: string
+  author_id: string | null
   author_role: string
   body: string
   start_date?: string | null

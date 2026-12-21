@@ -62,7 +62,7 @@ fi
 if psql "$SUPABASE_DB_URL" -q 2>/dev/null <<'SQL'
 begin;
 insert into messages (id, thread_id, vessel_id, author_id, author_role, body)
-values (gen_random_uuid(), gen_random_uuid(), (select id from vessels limit 1), (select id from profiles limit 1), 'scientist', 'service role test');
+select tid, tid, (select id from vessels limit 1), (select id from profiles limit 1), 'scientist', 'service role test' from (select gen_random_uuid() tid) root;
 rollback;
 SQL
 then

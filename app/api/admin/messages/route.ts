@@ -25,7 +25,7 @@ export async function GET() {
     .limit(200)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
-  const authorIds = [...new Set((messages ?? []).map((m) => m.author_id))]
+  const authorIds = [...new Set((messages ?? []).map((m) => m.author_id).filter(Boolean))]
   const vesselIds = [...new Set((messages ?? []).map((m) => m.vessel_id))]
 
   const [{ data: profiles }, { data: vessels }] = await Promise.all([
@@ -45,7 +45,7 @@ export async function GET() {
     return {
       ...m,
       is_root: m.thread_id === m.id,
-      author_name: p ? [p.first_name, p.last_name].filter(Boolean).join(' ') || null : null,
+      author_name: p ? [p.first_name, p.last_name].filter(Boolean).join(' ') || null : m.author_id ? null : 'Vessel contact (email)',
       author_email: p?.email ?? null,
       author_institution: p?.institution ?? null,
       vessel_name: vesselMap.get(m.vessel_id) ?? `Vessel #${m.vessel_id}`,
