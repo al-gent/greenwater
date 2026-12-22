@@ -14,10 +14,17 @@ export const dynamic = 'force-dynamic'
 
 const title = 'VesselConnect | Vessels for marine research'
 const description = 'Find vessels for marine fieldwork, connect with operators, and explore research projects at sea. A project of Greenwater Foundation.'
+const shareImage = {
+  url: '/fleet/2026-12-20-share-v1.png',
+  width: 1200,
+  height: 630,
+  type: 'image/png',
+  alt: 'Pacific-centered world map showing estimated routes of 364 research vessels over one year.',
+}
 export const metadata = {
   title, description, alternates: { canonical: '/' },
-  openGraph: { title, description, url: '/', images: ['/rv-cosmo.jpg'] },
-  twitter: { card: 'summary_large_image', title, description, images: ['/rv-cosmo.jpg'] },
+  openGraph: { title, description, url: '/', images: [shareImage] },
+  twitter: { card: 'summary_large_image', title, description, images: [shareImage] },
 }
 
 // Before the directory moved to /vessels, its filters lived on the root URL.
