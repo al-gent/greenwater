@@ -99,7 +99,7 @@ module.exports = {
       ringColor: themed({ accent: 'teal' }),
       placeholderColor: themed({ muted: 'gray-300 gray-400 gray-500' }),
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['Inter Variable', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
         card: '0 2px 16px rgba(27, 58, 107, 0.08)',

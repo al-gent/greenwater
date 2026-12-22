@@ -1,5 +1,6 @@
 'use client'
 
+import GfwAttribution from './GfwAttribution'
 import dynamic from 'next/dynamic'
 import { useEffect, useState } from 'react'
 import type { Vessel } from '@/lib/vessel-utils'
@@ -70,6 +71,11 @@ export default function MapPageClient({ vessels }: { vessels: VesselWithPhoto[] 
         </div>
       )}
 
+      {view === 'last_port' && (
+        <div className="absolute bottom-8 left-3 right-3 z-[1000] w-fit max-w-[calc(100%-1.5rem)] rounded-lg bg-white/95 px-3 py-1 shadow">
+          <GfwAttribution />
+        </div>
+      )}
       <HomeMap vessels={vessels} view={view} operatingAreas={areas ?? undefined} />
     </div>
   )

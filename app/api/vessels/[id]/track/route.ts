@@ -14,7 +14,10 @@ export async function GET(request: Request, { params }: { params: { id: string }
   try {
     const window = await getTrackWindow(supabaseAdmin, id, days)
     return NextResponse.json(window, {
-      headers: { 'Cache-Control': 'public, max-age=300, stale-while-revalidate=3600' },
+      headers: {
+        'Cache-Control': 'public, max-age=300, stale-while-revalidate=3600',
+        Link: '<https://globalfishingwatch.org/>; rel="via"; title="Powered by Global Fishing Watch.", <https://creativecommons.org/licenses/by-nc/4.0/>; rel="license"',
+      },
     })
   } catch (e) {
     console.error('track fetch error:', e)

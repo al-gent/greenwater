@@ -8,6 +8,7 @@
  * fetched from /api/vessels/[id]/track on demand and cached per preset.
  */
 
+import GfwAttribution from './GfwAttribution'
 import { useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
 import type { TrackWindow } from '@/lib/track'
@@ -133,6 +134,7 @@ export default function VesselTrackSection({
           ))}
         </div>
       </div>
+      {(trackPoints.length > 0 || latestPort) && <GfwAttribution view="track" />}
     </div>
   )
 }

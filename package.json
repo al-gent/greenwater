@@ -11,6 +11,7 @@
     "test:gfw": "node --test scripts/gfw_sync.test.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "5.2.8",
     "@geoman-io/leaflet-geoman-free": "^2.19.3",
     "@supabase/ssr": "^0.9.0",
     "@supabase/supabase-js": "^2.98.0",
@@ -23,6 +24,7 @@
     "react-leaflet": "^4.2.1"
   },
   "devDependencies": {
+    "@napi-rs/canvas": "0.1.80",
     "@types/d3-geo": "^3.1.1",
     "@types/leaflet": "^1.9.8",
     "@types/node": "^20",
@@ -30,6 +32,7 @@
     "@types/react-dom": "^18",
     "autoprefixer": "^10.0.1",
     "dotenv": "^17.4.2",
+    "flatqueue": "3.1.0",
     "postcss": "^8",
     "tailwindcss": "^3.4.0",
     "typescript": "^5"

@@ -1,5 +1,6 @@
 'use client'
 
+import GfwAttribution from './GfwAttribution'
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import dynamic from 'next/dynamic'
@@ -326,6 +327,9 @@ export default function HomeClient({ vessels }: HomeClientProps) {
                 } : undefined}
               />
             </div>
+          )}
+          {(visible.some(v => v.last_port_city) || (showMap && mapVessels.some(v => v.last_port_lat != null && v.last_port_lon != null))) && (
+            <div className="mb-2"><GfwAttribution /></div>
           )}
           {/* Results header and view controls */}
           <div className="pb-3 flex items-center justify-between gap-3">

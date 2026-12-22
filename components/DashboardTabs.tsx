@@ -1,5 +1,6 @@
 'use client'
 
+import GfwAttribution from './GfwAttribution'
 import { Fragment, useEffect, useState } from 'react'
 import SuggestedVessels from './SuggestedVessels'
 import Link from 'next/link'
@@ -275,6 +276,9 @@ export default function DashboardTabs({
         <section className="mb-5 rounded-2xl bg-white p-6 shadow-card">
           <h1 className="text-xl font-bold text-navy">My Vessels</h1>
           <p className="mt-2 text-sm text-gray-600">Manage the vessels you operate. List a vessel or claim its existing profile.</p>
+          {vessels.some(v => positions[v.id]?.source === 'tracking') && (
+            <div className="mt-2"><GfwAttribution /></div>
+          )}
           <div className="mt-4 flex flex-wrap gap-3">
             <Link href="/dashboard/listings/new" className="rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-navy-600">List a vessel</Link>
             <Link href="/dashboard/listings/claim" className="rounded-full border border-gray-200 px-5 py-2.5 text-sm font-semibold text-navy hover:border-teal">Claim your vessel</Link>

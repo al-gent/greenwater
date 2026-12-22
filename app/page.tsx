@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import HomePortOverview from '@/components/HomePortOverview'
+import { Suspense } from 'react'
+import HomeFleet from '@/components/HomeFleet'
 import { redirect } from 'next/navigation'
 import ProjectCard from '@/components/ProjectCard'
 import VesselFeaturedCard from '@/components/VesselFeaturedCard'
@@ -53,7 +54,52 @@ const howItWorks = [
   },
 ]
 
-export default async function HomePage({ searchParams }: { searchParams: Record<string, string | string[] | undefined> }) {
+function PreviewPlaceholder({ vessels = false }: { vessels?: boolean }) {
+  return (
+    <div aria-hidden="true" className={vessels ? 'grid gap-4 sm:grid-cols-3' : 'grid gap-4 sm:grid-cols-2'}>
+      {Array.from({ length: vessels ? 3 : 2 }, (_, i) => (
+        <div key={i} className="overflow-hidden rounded-2xl bg-gray-50">
+          <div className={vessels ? 'h-48 bg-lightblue-100 sm:h-56' : 'h-36 bg-lightblue-100'} />
+          <div className={vessels ? 'h-56 p-5' : 'h-[296px] p-4'}>
+            <div className="mb-4 h-5 w-2/3 rounded bg-gray-200" />
+            <div className="h-3 rounded bg-gray-200" />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+async function FeaturedVessels() {
+  const vessels = await getAllVessels().catch(() => [])
+  const featured = vessels
+    .filter(v => isFeaturedVessel(v) && v.length != null && v.length > 0 && v.length <= 20
+      && v.last_port_city && v.last_port_lat != null && Math.abs(v.last_port_lat) <= 90
+      && v.last_port_lon != null && Math.abs(v.last_port_lon) <= 180 && v.last_port_date)
+    .sort((a, b) => Date.parse(b.last_port_date!) - Date.parse(a.last_port_date!) || a.id - b.id)
+    .slice(0, 3)
+  return featured.length > 0 ? (
+    <div className="grid gap-4 sm:grid-cols-3">
+      {featured.map(vessel => <VesselFeaturedCard key={vessel.id} vessel={vessel} photoUrl={getPhotoUrl(vessel)} />)}
+    </div>
+  ) : <p className="text-sm text-gray-500">Vessel previews are currently unavailable.</p>
+}
+
+async function ResearchPreviews() {
+  const projects = await previewProjects().catch(() => null)
+  if (!projects) return <p className="text-sm text-gray-500">Project previews are currently unavailable.</p>
+  return projects.length > 0 ? (
+    <ul className="grid gap-4 sm:grid-cols-2">
+      {projects.map(card => (
+        <li key={card.project.id} className="flex min-w-0"><ProjectCard {...card} /></li>
+      ))}
+    </ul>
+  ) : (
+    <p className="text-sm text-gray-500">There are no upcoming or proposed projects to show here yet.</p>
+  )
+}
+
+export default function HomePage({ searchParams }: { searchParams: Record<string, string | string[] | undefined> }) {
   if (!searchParams.code && Object.keys(searchParams).some(key => directoryParams.has(key))) {
     const query = new URLSearchParams()
     for (const [key, value] of Object.entries(searchParams)) {
@@ -63,28 +109,12 @@ export default async function HomePage({ searchParams }: { searchParams: Record<
     redirect(`/vessels?${query}`)
   }
 
-  const [fleet, research] = await Promise.allSettled([getAllVessels(), previewProjects()])
-  const vessels = fleet.status === 'fulfilled' ? fleet.value : []
-  const projects = research.status === 'fulfilled' ? research.value : []
-  const featured = vessels
-    .filter(v => isFeaturedVessel(v) && v.length != null && v.length > 0 && v.length <= 20
-      && v.last_port_city && v.last_port_lat != null && Math.abs(v.last_port_lat) <= 90
-      && v.last_port_lon != null && Math.abs(v.last_port_lon) <= 180 && v.last_port_date)
-    .sort((a, b) => Date.parse(b.last_port_date!) - Date.parse(a.last_port_date!) || a.id - b.id)
-    .slice(0, 3)
-  const ports = new Map<string, [number, number]>()
-  for (const vessel of vessels) {
-    const lat = parseFloat(vessel.primary_latitude ?? '')
-    const lon = parseFloat(vessel.primary_longitude ?? '')
-    if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) ports.set(`${lat},${lon}`, [lat, lon])
-  }
-
   return (
     <div className="pt-16">
       <header className="bg-teal-50 border-b border-teal-100">
-        <div className="page-gutter grid items-center gap-6 py-8 sm:py-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-8">
+        <div className="page-gutter grid items-center gap-3 py-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,5fr)] lg:gap-6 lg:pb-5 lg:pt-3">
           <div className="text-center lg:text-left">
-            <p className="mb-4 text-5xl font-bold leading-none tracking-tight text-navy sm:text-6xl lg:text-7xl">Vessel<span className="text-teal">Connect</span></p>
+            <p className="mb-4 text-5xl font-bold leading-none tracking-tight text-navy sm:text-6xl lg:text-[min(5vw,4.5rem)]">Vessel<span className="text-teal">Connect</span></p>
             <h1 className="lg:max-w-xl text-4xl font-bold tracking-tight leading-tight text-navy sm:text-5xl">Connecting marine researchers and vessel operators</h1>
             <p className="mt-4 lg:max-w-lg text-base leading-relaxed text-gray-600 sm:text-lg">Our mission is to make fieldwork at sea more accessible. Through VesselConnect, Greenwater Foundation helps researchers find boats of all sizes and gives operators a way to take part in marine science.</p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
@@ -92,9 +122,7 @@ export default async function HomePage({ searchParams }: { searchParams: Record<
               <Link href="/operators" className="btn-secondary">List your vessel</Link>
             </div>
           </div>
-          <Link href="/map" aria-label="Explore vessel home ports on the full map" className="block rounded-lg focus-visible:ring-2 focus-visible:ring-teal">
-            <HomePortOverview ports={[...ports.values()]} />
-          </Link>
+          <HomeFleet />
         </div>
       </header>
       <div className="page-gutter">
@@ -104,11 +132,9 @@ export default async function HomePage({ searchParams }: { searchParams: Record<
             <Link className={textLink} href="/vessels">Browse all vessels <span aria-hidden="true">→</span></Link>
           </div>
           <p className="mb-5 max-w-2xl text-gray-600">Search by location, equipment, availability, or berths.<br />Easily communicate with vessel operators.</p>
-          {featured.length > 0 ? (
-            <div className="grid gap-4 sm:grid-cols-3">
-              {featured.map(vessel => <VesselFeaturedCard key={vessel.id} vessel={vessel} photoUrl={getPhotoUrl(vessel)} />)}
-            </div>
-          ) : <p className="text-sm text-gray-500">Vessel previews are currently unavailable.</p>}
+          <Suspense fallback={<PreviewPlaceholder vessels />}>
+            <FeaturedVessels />
+          </Suspense>
         </section>
         <section aria-labelledby="home-projects" className="border-t border-gray-200 py-9 sm:py-12">
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
@@ -116,15 +142,9 @@ export default async function HomePage({ searchParams }: { searchParams: Record<
             <Link className={textLink} href="/research">Browse all research <span aria-hidden="true">→</span></Link>
           </div>
           <p className="mb-4 max-w-2xl text-gray-600">Share your research goals.<br />Work with operators to solve logistical challenges.</p>
-          {projects.length > 0 ? (
-            <ul className="grid gap-4 sm:grid-cols-2">
-              {projects.map(card => (
-                <li key={card.project.id} className="flex min-w-0"><ProjectCard {...card} /></li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-gray-500">{research.status === 'rejected' ? 'Project previews are currently unavailable.' : 'There are no upcoming or proposed projects to show here yet.'}</p>
-          )}
+          <Suspense fallback={<PreviewPlaceholder />}>
+            <ResearchPreviews />
+          </Suspense>
         </section>
         <section aria-labelledby="home-how" className="border-t border-gray-200 py-9 sm:py-12">
           <h2 id="home-how" className={sectionTitle}>How it works</h2>
